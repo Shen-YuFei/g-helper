@@ -1688,8 +1688,17 @@ namespace GHelper
             await Task.Run(() => HardwareControl.ReadSensors());
             if (Visible) _ = Task.Run((Action)PeripheralsProvider.RefreshBatteryForAllDevices);
 
+            // Spread between the hottest and coolest core, read from the SMU only while the window is shown
+            float[]? coreTemps = Visible ? await Task.Run(ModeControl.GetCoreTemps) : null;
+
             if (HardwareControl.cpuTemp > 0)
                 cpuTemp = ": " + TempHelper.FormatTemp((double)HardwareControl.cpuTemp);
+
+            if (coreTemps != null)
+            {
+                double spread = coreTemps.Max() - coreTemps.Min();
+                cpuTemp += " · Δ" + (TempHelper.IsFahrenheit ? Math.Round(spread * 9 / 5) + "°F" : Math.Round(spread) + "°C");
+            }
 
             if (HardwareControl.batteryCapacity > 0)
             {

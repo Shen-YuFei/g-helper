@@ -44,6 +44,19 @@ namespace GHelper.Mode
         public static bool IsPawnAvailable()  => GetSmu() != null;
         public static bool IsPawnInstalled()   => RyzenSmuService.IsPawnInstalled();
 
+        private static bool _coreTempsLogged;
+
+        public static float[]? GetCoreTemps()
+        {
+            float[]? temps = GetSmu()?.GetCoreTemps();
+            if (temps != null && !_coreTempsLogged)
+            {
+                _coreTempsLogged = true;
+                Logger.WriteLine("Core temps: " + string.Join(" ", temps.Select(t => t.ToString("F0"))));
+            }
+            return temps;
+        }
+
         static System.Timers.Timer? reapplyTimer;
         static System.Timers.Timer modeToggleTimer = default!;
         static CancellationTokenSource _modeCts = new();
@@ -321,7 +334,7 @@ namespace GHelper.Mode
 
         public void SetModeLabel()
         {
-            settings.SetModeLabel(Properties.Strings.PerformanceMode + ": " + Modes.GetCurrentName() + (customFans ? "+" : "") + ((customPower > 0) ? " " + customPower + "W" : ""));
+            settings.SetModeLabel(Properties.Strings.PerformanceMode + ": " + Modes.GetCurrentName() + (customFans ? "+" : ""));
         }
 
         public void SetRyzenPower(bool init = false)

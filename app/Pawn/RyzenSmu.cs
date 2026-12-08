@@ -291,6 +291,42 @@ namespace PawnIO
             );
         }
 
+        // Per-core temperatures, verified only on table 0x5D0009 (Strix Point): the core array
+        // starts at 0xA3C, 4 bytes past RyzenAdj's offset for this version.
+        private const uint CoreTempTableVersion = 0x5D0009;
+        private const int CoreTempIndex = 0xA3C / 4;
+        private const int CoreTempCount = 12;
+        private const int PmTableQwords = 0xD58 / 8;
+        private uint _pmTableVersion;
+
+        public float[]? GetCoreTemps()
+        {
+            if (_disposed) return null;
+            if (!_smuMutex.WaitOne(5000)) return null;
+
+            try
+            {
+                if (_pmTableVersion == 0)
+                {
+                    ulong[] resolveOut = new ulong[2];
+                    if (!_io.Execute("ioctl_resolve_pm_table", null, resolveOut)) return null;
+                    _pmTableVersion = (uint)resolveOut[0];
+                }
+                if (_pmTableVersion != CoreTempTableVersion) return null;
+
+                if (!_io.Execute("ioctl_update_pm_table", null, null)) return null;
+
+                ulong[] words = new ulong[PmTableQwords];
+                if (!_io.Execute("ioctl_read_pm_table", null, words)) return null;
+
+                return MemoryMarshal.Cast<ulong, float>(words).Slice(CoreTempIndex, CoreTempCount).ToArray();
+            }
+            finally
+            {
+                _smuMutex.ReleaseMutex();
+            }
+        }
+
         // Returns the float index of tctl_temp for a given PM table version,
         // matching the switch in RyzenAdj api.c get_tctl_temp().
         // Returns -1 for completely unknown versions.
