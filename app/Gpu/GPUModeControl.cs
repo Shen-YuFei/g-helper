@@ -237,6 +237,7 @@ namespace GHelper.Gpu
             (Program.currentSource == Program.PowerSource.USBC && !AppConfig.Is("optimized_usbc"));
 
         public static bool suspended = false;
+        static bool prompting = false;
 
         public bool AutoGPUMode(bool optimized = false, int delay = 0)
         {
@@ -277,15 +278,30 @@ namespace GHelper.Gpu
                     {
 
                         if (Program.acpi.IsXGConnected()) return false;
+
+                        string? alert = null;
                         if (HardwareControl.IsUsedGPU())
-                        {
-                            DialogResult dialogResult = settings.ShowMessage(Properties.Strings.AlertDGPU, Properties.Strings.AlertDGPUTitle, MessageBoxButtons.YesNo);
-                            if (dialogResult == DialogResult.No) return false;
-                        }
+                            alert = Properties.Strings.AlertDGPU;
                         else if (GpuAuto && Program.acpi.IsExternalDisplayConnected())
+                            alert = Properties.Strings.AlertExternalDisplay;
+
+                        if (alert is not null)
                         {
-                            DialogResult dialogResult = settings.ShowMessage(Properties.Strings.AlertExternalDisplay, Properties.Strings.AlertDGPUTitle, MessageBoxButtons.YesNo);
+                            // The prompt can sit unanswered behind the hidden window; never stack a second one
+                            if (prompting) return false;
+                            prompting = true;
+                            DialogResult dialogResult;
+                            try
+                            {
+                                dialogResult = settings.ShowMessage(alert, Properties.Strings.AlertDGPUTitle, MessageBoxButtons.YesNo);
+                            }
+                            finally
+                            {
+                                prompting = false;
+                            }
                             if (dialogResult == DialogResult.No) return false;
+                            // Power may have come back while the prompt was open
+                            if (GpuAuto && IsPlugged()) return false;
                         }
 
                         if (delay > 0) Thread.Sleep(delay);
