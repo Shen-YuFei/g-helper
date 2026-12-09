@@ -295,7 +295,7 @@ namespace GHelper
 
 
 
-        public static bool SetAutoModes(bool powerChanged = false, bool init = false, bool wakeup = false)
+        public static bool SetAutoModes(bool powerChanged = false, bool init = false, bool wakeup = false, PowerSource? source = null)
         {
             int skipDelay = wakeup ? 10000 : 3000;
 
@@ -307,7 +307,7 @@ namespace GHelper
                 lastAuto = DateTimeOffset.Now.ToUnixTimeMilliseconds();
             }
 
-            currentSource = ReadPowerSource();
+            currentSource = source ?? ReadPowerSource();
             Logger.WriteLine("AutoSetting for " + SystemInformation.PowerStatus.PowerLineStatus.ToString());
 
             BatteryControl.AutoBattery(init);
@@ -370,7 +370,7 @@ namespace GHelper
         public static bool usbcProfile = AppConfig.Is("usbc_profile");
 
         public static int PerformanceKey() =>
-            usbcProfile ? (int)ReadPowerSource() : (int)SystemInformation.PowerStatus.PowerLineStatus;
+            usbcProfile ? (int)currentSource : (int)SystemInformation.PowerStatus.PowerLineStatus;
 
         public static void SchedulePowerCheck()
         {
@@ -385,9 +385,17 @@ namespace GHelper
             PowerSource source = ReadPowerSource();
             if (source == currentSource) return;
 
+            // Charger mode flaps for a moment after swapping chargers; wait until two reads agree
+            if (ReadPowerSource() != source)
+            {
+                Logger.WriteLine($"Power source unsettled: {source}");
+                SchedulePowerCheck();
+                return;
+            }
+
             Logger.WriteLine($"Power source: {currentSource} -> {source}");
             currentSource = source;
-            SetAutoModes(powerChanged: true);
+            SetAutoModes(powerChanged: true, source: source);
         }
 
         public static void OnChargerEvent() => SchedulePowerCheck();
