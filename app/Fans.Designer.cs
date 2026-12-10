@@ -68,6 +68,7 @@ namespace GHelper
             buttonCalibrate = new RButton();
             labelFansResult = new Label();
             checkApplyFans = new RCheckBox();
+            checkFullSpeed = new RCheckBox();
             buttonReset = new RButton();
             comboBoost = new RComboBox();
             panelSliders = new Panel();
@@ -608,12 +609,13 @@ namespace GHelper
             panelApplyFans.Controls.Add(buttonCalibrate);
             panelApplyFans.Controls.Add(labelFansResult);
             panelApplyFans.Controls.Add(checkApplyFans);
+            panelApplyFans.Controls.Add(checkFullSpeed);
             panelApplyFans.Controls.Add(buttonReset);
             panelApplyFans.Dock = DockStyle.Bottom;
-            panelApplyFans.Location = new Point(0, 984);
+            panelApplyFans.Location = new Point(0, 926);
             panelApplyFans.Margin = new Padding(4);
             panelApplyFans.Name = "panelApplyFans";
-            panelApplyFans.Size = new Size(810, 116);
+            panelApplyFans.Size = new Size(810, 174);
             panelApplyFans.TabIndex = 4;
             // 
             // buttonCalibrate
@@ -624,7 +626,7 @@ namespace GHelper
             buttonCalibrate.BorderColor = Color.Transparent;
             buttonCalibrate.BorderRadius = 2;
             buttonCalibrate.FlatStyle = FlatStyle.Flat;
-            buttonCalibrate.Location = new Point(275, 36);
+            buttonCalibrate.Location = new Point(275, 94);
             buttonCalibrate.Margin = new Padding(4, 2, 4, 2);
             buttonCalibrate.Name = "buttonCalibrate";
             buttonCalibrate.Secondary = true;
@@ -649,7 +651,7 @@ namespace GHelper
             checkApplyFans.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             checkApplyFans.AutoSize = true;
             checkApplyFans.BackColor = SystemColors.ControlLight;
-            checkApplyFans.Location = new Point(454, 42);
+            checkApplyFans.Location = new Point(454, 100);
             checkApplyFans.Margin = new Padding(0);
             checkApplyFans.Name = "checkApplyFans";
             checkApplyFans.Padding = new Padding(16, 6, 16, 6);
@@ -657,6 +659,20 @@ namespace GHelper
             checkApplyFans.TabIndex = 2;
             checkApplyFans.Text = Properties.Strings.ApplyFanCurve;
             checkApplyFans.UseVisualStyleBackColor = false;
+            // 
+            // checkFullSpeed
+            // 
+            checkFullSpeed.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            checkFullSpeed.AutoSize = true;
+            checkFullSpeed.BackColor = SystemColors.ControlLight;
+            checkFullSpeed.Location = new Point(454, 42);
+            checkFullSpeed.Margin = new Padding(0);
+            checkFullSpeed.Name = "checkFullSpeed";
+            checkFullSpeed.Padding = new Padding(16, 6, 16, 6);
+            checkFullSpeed.Size = new Size(341, 48);
+            checkFullSpeed.TabIndex = 5;
+            checkFullSpeed.Text = Properties.Strings.FanFullSpeed;
+            checkFullSpeed.UseVisualStyleBackColor = false;
             // 
             // buttonReset
             // 
@@ -666,7 +682,7 @@ namespace GHelper
             buttonReset.BorderColor = Color.Transparent;
             buttonReset.BorderRadius = 2;
             buttonReset.FlatStyle = FlatStyle.Flat;
-            buttonReset.Location = new Point(15, 36);
+            buttonReset.Location = new Point(15, 94);
             buttonReset.Margin = new Padding(4, 2, 4, 2);
             buttonReset.Name = "buttonReset";
             buttonReset.Secondary = true;
@@ -2217,6 +2233,7 @@ namespace GHelper
         private Panel panelApplyFans;
         private Label labelFansResult;
         private RCheckBox checkApplyFans;
+        private RCheckBox checkFullSpeed;
         private RButton buttonReset;
         private Label labelBoost;
         private RComboBox comboBoost;

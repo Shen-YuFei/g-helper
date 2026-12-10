@@ -1071,6 +1071,15 @@ namespace GHelper.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Max Fan Speed.
+        /// </summary>
+        internal static string FanFullSpeed {
+            get {
+                return ResourceManager.GetString("FanFullSpeed", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Hold SHIFT to drag all points together.
         /// </summary>
         internal static string FanDragAll {

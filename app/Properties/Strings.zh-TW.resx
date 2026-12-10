@@ -422,6 +422,9 @@
   <data name="FanCurves" xml:space="preserve">
     <value>風扇曲線</value>
   </data>
+  <data name="FanFullSpeed" xml:space="preserve">
+    <value>最大風扇轉速</value>
+  </data>
   <data name="FanDragAll" xml:space="preserve">
     <value>按住 SHIFT 可同時拖曳所有點</value>
   </data>

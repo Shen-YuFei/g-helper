@@ -241,32 +241,45 @@ namespace GHelper.Mode
             Toast();
         }
 
+        // Full speed keeps the temperature points of the fan curve and sets every speed point to 100%
+        private static byte[] GetFanCurve(AsusFan device, bool fullSpeed)
+        {
+            byte[] curve = AppConfig.GetFanConfig(device);
+            if (!fullSpeed) return curve;
+
+            if (AsusACPI.IsInvalidCurve(curve)) curve = AppConfig.GetDefaultCurve(device);
+            for (int i = 8; i < 16; i++) curve[i] = 100;
+            return curve;
+        }
+
         public void AutoFans(bool force = false)
         {
             customFans = false;
 
-            if (AppConfig.IsApplyFans() || force)
+            bool fullSpeed = AppConfig.Is("fan_full_speed");
+
+            if (AppConfig.IsApplyFans() || force || fullSpeed)
             {
 
                 bool xgmFan = false;
                 if (AppConfig.Is("xgm_fan"))
                 {
-                    XGM.SetFan(AppConfig.GetFanConfig(AsusFan.XGM));
+                    XGM.SetFan(GetFanCurve(AsusFan.XGM, fullSpeed));
                     xgmFan = Program.acpi.IsXGConnected();
                 }
 
-                int cpuResult = Program.acpi.SetFanCurve(AsusFan.CPU, AppConfig.GetFanConfig(AsusFan.CPU));
-                int gpuResult = Program.acpi.SetFanCurve(AsusFan.GPU, AppConfig.GetFanConfig(AsusFan.GPU));
+                int cpuResult = Program.acpi.SetFanCurve(AsusFan.CPU, GetFanCurve(AsusFan.CPU, fullSpeed));
+                int gpuResult = Program.acpi.SetFanCurve(AsusFan.GPU, GetFanCurve(AsusFan.GPU, fullSpeed));
 
                 if (AppConfig.Is("mid_fan"))
-                    Program.acpi.SetFanCurve(AsusFan.Mid, AppConfig.GetFanConfig(AsusFan.Mid));
+                    Program.acpi.SetFanCurve(AsusFan.Mid, GetFanCurve(AsusFan.Mid, fullSpeed));
 
 
                 // Alternative way to set fan curve
                 if (cpuResult != 1 || gpuResult != 1)
                 {
-                    cpuResult = Program.acpi.SetFanRange(AsusFan.CPU, AppConfig.GetFanConfig(AsusFan.CPU));
-                    gpuResult = Program.acpi.SetFanRange(AsusFan.GPU, AppConfig.GetFanConfig(AsusFan.GPU));
+                    cpuResult = Program.acpi.SetFanRange(AsusFan.CPU, GetFanCurve(AsusFan.CPU, fullSpeed));
+                    gpuResult = Program.acpi.SetFanRange(AsusFan.GPU, GetFanCurve(AsusFan.GPU, fullSpeed));
 
                     // Something went wrong, resetting to default profile
                     if (cpuResult != 1 || gpuResult != 1)

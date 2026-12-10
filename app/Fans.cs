@@ -61,6 +61,7 @@ namespace GHelper
             labelBoost.Text = Properties.Strings.CPUBoost;
             buttonReset.Text = Properties.Strings.FactoryDefaults;
             checkApplyFans.Text = Properties.Strings.ApplyFanCurve;
+            checkFullSpeed.Text = Properties.Strings.FanFullSpeed;
 
             labelGPU.Text = Properties.Strings.GPUSettings;
 
@@ -195,6 +196,7 @@ namespace GHelper
             trackCPUTemp.KeyUp += TrackPower_KeyUp;
 
             checkApplyFans.Click += CheckApplyFans_Click;
+            checkFullSpeed.Click += CheckFullSpeed_Click;
             checkApplyPower.Click += CheckApplyPower_Click;
 
             trackGPUClockLimit.Minimum = NvidiaGpuControl.MinClockLimit;
@@ -1008,6 +1010,15 @@ namespace GHelper
 
         }
 
+        private void CheckFullSpeed_Click(object? sender, EventArgs e)
+        {
+            if (sender is null) return;
+            CheckBox chk = (CheckBox)sender;
+
+            AppConfig.Set("fan_full_speed", chk.Checked ? 1 : 0);
+            modeControl.SetPerformanceMode();
+        }
+
         public void InitAxis()
         {
             if (this == null || this.Text == "") return;
@@ -1246,6 +1257,7 @@ namespace GHelper
             bool applyFans = AppConfig.IsApplyFans();
 
             checkApplyFans.Checked = applyFans;
+            checkFullSpeed.Checked = AppConfig.Is("fan_full_speed");
 
             if (autoFans || applyFans)
             {
@@ -1333,6 +1345,7 @@ namespace GHelper
 
             checkApplyFans.Checked = false;
             checkApplyPower.Checked = false;
+            checkFullSpeed.Checked = false;
             seriesCPU.Color = Color.Gray;
             seriesGPU.Color = Color.Gray;
             seriesMid.Color = Color.Gray;
@@ -1340,6 +1353,7 @@ namespace GHelper
 
             AppConfig.SetMode("auto_apply", 0);
             AppConfig.SetMode("auto_apply_power", 0);
+            AppConfig.Set("fan_full_speed", 0);
 
             trackUV.Value = CpuInfo.MaxCPUUV;
             trackUViGPU.Value = CpuInfo.MaxIGPUUV;

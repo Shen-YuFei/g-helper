@@ -422,6 +422,9 @@ Do you still want to continue?</value>
   <data name="FanCurves" xml:space="preserve">
     <value>Fan Curves</value>
   </data>
+  <data name="FanFullSpeed" xml:space="preserve">
+    <value>Max Fan Speed</value>
+  </data>
   <data name="FanDragAll" xml:space="preserve">
     <value>Hold SHIFT to drag all points together</value>
   </data>
