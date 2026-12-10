@@ -2,7 +2,6 @@
 using System.Diagnostics;
 using System.Net.Http;
 using System.Reflection;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace GHelper.AutoUpdate
@@ -71,24 +70,15 @@ namespace GHelper.AutoUpdate
             try
             {
 
-                using (var httpClient = new HttpClient())
+                using (var httpClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }))
                 {
                     httpClient.DefaultRequestHeaders.Add("User-Agent", "G-Helper App");
-                    var json = await httpClient.GetStringAsync("https://api.github.com/repos/Shen-YuFei/g-helper/releases/latest");
-                    var config = JsonSerializer.Deserialize<JsonElement>(json);
-                    var tag = config.GetProperty("tag_name").ToString().Replace("v", "");
-                    var assets = config.GetProperty("assets");
-
-                    string url = null;
-
-                    for (int i = 0; i < assets.GetArrayLength(); i++)
-                    {
-                        if (assets[i].GetProperty("browser_download_url").ToString().Contains(".zip"))
-                            url = assets[i].GetProperty("browser_download_url").ToString();
-                    }
-
-                    if (url is null)
-                        url = assets[0].GetProperty("browser_download_url").ToString();
+                    // The releases/latest page redirects to the newest tag; unlike the API it is not rate limited per shared proxy IP
+                    using var response = await httpClient.GetAsync("https://github.com/Shen-YuFei/g-helper/releases/latest");
+                    string location = response.Headers.Location?.ToString() ?? throw new HttpRequestException($"No release redirect ({(int)response.StatusCode})");
+                    string tagName = location.Substring(location.LastIndexOf('/') + 1);
+                    var tag = tagName.Replace("v", "");
+                    string url = $"https://github.com/Shen-YuFei/g-helper/releases/download/{tagName}/GHelper.zip";
 
                     var gitVersion = new Version(tag);
                     var appVersion = new Version(Assembly.GetExecutingAssembly().GetName().Version.ToString());
