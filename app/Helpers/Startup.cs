@@ -193,6 +193,8 @@ public class Startup
             td.Settings.StopIfGoingOnBatteries = false;
             td.Settings.DisallowStartIfOnBatteries = false;
             td.Settings.ExecutionTimeLimit = TimeSpan.Zero;
+            // The default priority 7 also means low I/O priority, which starves startup while the disk is busy at logon
+            td.Settings.Priority = ProcessPriorityClass.Normal;
 
             try
             {
